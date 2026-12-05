@@ -11,7 +11,7 @@ A zero-build, zero-runtime-dependency, pure client-side one-way compiler convert
 1. **Unidirectional Compilation Pipeline**
    - Stylus JSON export is the sole Single Source of Truth (SSOT).
    - Strictly one-way conversion: Stylus JSON compiles directly to uBOL JSON configuration backups (`my-ubol-settings.json`).
-   - Zero intermediate `.css` file persistence on disk; all CSS parsing, validation, and rule synthesis run in-memory using zero-dependency ES2023 modules (`src/css-parser.js`, `src/validate.js`, `src/compiler.js`).
+   - Zero intermediate `.css` file persistence on disk; all CSS parsing, validation, and rule synthesis run in-memory using zero-dependency ES2024 modules (`src/css-parser.js`, `src/validate.js`, `src/compiler.js`).
    - Strict CSS subset parser reports exact style name, section number, domain, line, column, and code snippet when encountering malformed CSS, CSS nesting, or unsupported `@`-rules so issues can be corrected directly in Stylus.
 
 2. **Static Client-Side Interface (`src/index.html`)**
@@ -52,20 +52,26 @@ stylus-to-ubol/
 │   ├── index.html         # Client-side interface with native ES modules
 │   ├── favicon.svg        # Application icon
 │   ├── style.css          # Minimalist UI stylesheet
-│   ├── main.js            # UI event controller, DOM guards & download trigger
-│   ├── compiler.js        # In-memory rule synthesizer & high-level compiler API
-│   ├── css-parser.js      # Zero-dependency strict CSS parser with line diagnostics
+│   ├── main.js            # UI event controller & state coordination
+│   ├── ui/                # Browser DOM query, download & rendering modules
+│   ├── compiler.js        # High-level compiler API & stats entry
+│   ├── compiler/          # Stylus rule extraction & uBO rule synthesis
+│   ├── css-parser.js      # Zero-dependency strict CSS parser entry
+│   ├── css-parser/        # Modular CSS cursor, declarations, rules & diagnostics
 │   ├── storage.js         # Browser localStorage persistence
 │   └── validate.js        # Zero-dependency fail-fast runtime data validators
 ├── test/
-│   ├── css-parser.test.js # node:test unit tests for CSS parser & line errors
-│   ├── compiler.test.js   # node:test unit tests for compiler & contracts
-│   ├── storage.test.js    # node:test unit tests for storage persistence
+│   ├── css-parser.test.js         # node:test unit tests for CSS parser & line errors
+│   ├── compiler-rules.test.js     # node:test unit tests for AST & uBO rule synthesis
+│   ├── compiler-pipeline.test.js  # node:test unit tests for pipeline, stats & contracts
+│   ├── storage.test.js            # node:test unit tests for storage persistence
 │   └── e2e/
-│       └── app.test.js    # Native Playwright Chromium E2E tests against src/
+│       ├── harness.js             # Shared static server & Chromium harness
+│       ├── conversion.test.js     # Playwright E2E tests for conversion & errors
+│       └── base-config.test.js    # Playwright E2E tests for base config & cache
 ├── .npmrc                 # Strict npm supply-chain & lockfile configuration
+├── .oxlintrc.json         # Strict category-driven Oxlint ES2024 configuration
 ├── .prettierignore        # Prettier ignore patterns
-├── eslint.config.js       # Strict ESLint 10 flat configuration
 ├── package-lock.json      # Exact npm devDependencies lockfile
 └── package.json           # Shared dev/test scripts (0 runtime dependencies)
 ```
@@ -84,7 +90,7 @@ npm run dev
 
 ## Verification Gates
 
-The project enforces a strict `.npmrc` policy (`ignore-scripts=true`, `save-exact=true`, `install-strategy=linked`, `strict-peer-deps=true`, `engine-strict=true`) and provides shared human/agent verification workflows:
+The project enforces a strict `.npmrc` policy (`ignore-scripts=true`, `save-exact=true`, `install-strategy=linked`, `min-release-age=7`, `strict-peer-deps=true`, `engine-strict=true`) and provides shared human/agent verification workflows:
 
 ### Inner Loop: Static & Unit Checks
 
@@ -93,7 +99,7 @@ npm run lint && npm run format:check
 npm run test:unit
 ```
 
-Executes ESLint 10 (`--max-warnings 0`, `noInlineConfig: true`), Prettier formatting check, and Node built-in `node:test` unit tests.
+Executes Oxlint (`--deny-warnings`, 5 strict native categories at `error` severity with zero rule overrides, `es2024` baseline), Prettier formatting check, and Node built-in `node:test` unit tests.
 
 ### Complete Verification Gate (`verify`)
 
@@ -103,7 +109,7 @@ npm run verify
 
 Executes:
 
-1. `lint` (ESLint 10, `--max-warnings 0`)
+1. `lint` (Oxlint, `--deny-warnings`)
 2. `format:check` (Prettier formatting check)
 3. `npm test` (`node:test` unit suite + Playwright Chromium E2E tests directly against `src/`)
 
@@ -117,8 +123,8 @@ Executes:
 | Script                 | Description                                                      |
 | :--------------------- | :--------------------------------------------------------------- |
 | `npm run dev`          | Serve `src/` directly via Node built-in HTTP server              |
-| `npm run lint`         | Run strict ESLint checks (`--max-warnings 0`)                    |
-| `npm run lint:fix`     | Run ESLint auto-fix                                              |
+| `npm run lint`         | Run strict Oxlint checks (`--deny-warnings`)                     |
+| `npm run lint:fix`     | Run Oxlint auto-fix                                              |
 | `npm run lint:ci`      | Check GitHub Actions workflows with `actionlint`                 |
 | `npm run format`       | Format files with Prettier                                       |
 | `npm run format:check` | Verify formatting with Prettier                                  |

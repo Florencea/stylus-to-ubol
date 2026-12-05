@@ -29,7 +29,7 @@ const isStylusSection = (value) => {
 const isStylusStyleItem = (value) => {
   if (!isPlainObject(value)) return false;
   if (!Array.isArray(value.sections)) return false;
-  return value.sections.every(isStylusSection);
+  return value.sections.every((section) => isStylusSection(section));
 };
 
 const isStylusSettingsItem = (value) => {
@@ -121,11 +121,11 @@ export const parseStylusExport = (input) => {
   if (Array.isArray(input)) {
     if (input.length > 0 && isStylusSettingsItem(input[0])) {
       const rest = input.slice(1);
-      if (rest.every(isStylusStyleItem)) {
+      if (rest.every((item) => isStylusStyleItem(item))) {
         return rest;
       }
     }
-    if (input.every(isStylusStyleItem)) {
+    if (input.every((item) => isStylusStyleItem(item))) {
       return input;
     }
     throw new ValidationError(
@@ -134,7 +134,10 @@ export const parseStylusExport = (input) => {
   }
 
   if (isPlainObject(input)) {
-    if (Array.isArray(input.styles) && input.styles.every(isStylusStyleItem)) {
+    if (
+      Array.isArray(input.styles) &&
+      input.styles.every((item) => isStylusStyleItem(item))
+    ) {
       return input.styles;
     }
     if (isStylusStyleItem(input)) {

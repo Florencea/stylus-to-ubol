@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "src/compiler.js, src/css-parser.js, src/validate.js, test/compiler.test.js, test/css-parser.test.js"
+globs: "src/compiler.js, src/compiler/**, src/css-parser.js, src/css-parser/**, src/validate.js, test/compiler-*.test.js, test/css-parser.test.js"
 description: Architectural invariants, native CSS subset grammar, and AST transformation rules for the Stylus-to-uBOL compiler engine.
 ---
 

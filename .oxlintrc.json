@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "oxc", "unicorn", "promise", "import"],
+  "ignorePatterns": [
+    ".cache",
+    "test-results",
+    "playwright-report",
+    "blob-report"
+  ],
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "nursery": "error"
+  },
+  "env": {
+    "builtin": false,
+    "es2024": true
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/compiler.js",
+        "src/compiler/**/*.js",
+        "src/css-parser.js",
+        "src/css-parser/**/*.js",
+        "src/validate.js"
+      ],
+      "env": {
+        "browser": false,
+        "node": false,
+        "es2024": true
+      }
+    },
+    {
+      "files": ["src/main.js", "src/storage.js", "src/ui/**/*.js"],
+      "env": {
+        "browser": true,
+        "node": false,
+        "es2024": true
+      }
+    },
+    {
+      "files": ["scripts/**/*.js", "test/**/*.js"],
+      "excludeFiles": ["test/e2e/**"],
+      "plugins": ["eslint", "oxc", "unicorn", "promise", "import", "node"],
+      "env": {
+        "browser": false,
+        "node": true,
+        "es2024": true
+      }
+    },
+    {
+      "files": ["test/e2e/**/*.js"],
+      "plugins": ["eslint", "oxc", "unicorn", "promise", "import", "node"],
+      "env": {
+        "browser": true,
+        "node": true,
+        "es2024": true
+      }
+    }
+  ]
+}
